@@ -1,2 +1,19 @@
-.json
-.txt
+# --- ビルド生成物（CMake / Visual Studio） ---
+build/
+out/
+.vs/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.dll
+*.lib
+
+# --- 実験データ（大容量の動画・CSVログ） ---
+log/
+output_video/
+*.mp4
+*.csv
+
+# --- エディタ設定（個人環境依存のもの） ---
+.vscode/
