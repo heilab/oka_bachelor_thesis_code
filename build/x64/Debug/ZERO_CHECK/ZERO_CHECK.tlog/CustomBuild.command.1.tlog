@@ -1,0 +1,10 @@
+^C:\HOME\OKA\学部卒論\OKA_BACHELOR_THESIS_CODE\BUILD\CMAKEFILES\46368E8CD5225629CE824113EDC147CD\GENERATE.STAMP.RULE
+setlocal
+C:\pf\bin\cmake.exe -SC:/home/oka/学部卒論/control -BC:/home/oka/学部卒論/oka_bachelor_thesis_code/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/home/oka/学部卒論/oka_bachelor_thesis_code/build/main.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
