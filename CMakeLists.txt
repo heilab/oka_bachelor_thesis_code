@@ -5,6 +5,8 @@ project(main CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # find_package の前にパスを指定する（例: Windowsの場合）
 set(OpenCV_DIR "C:/pf/opencv/build")
 
