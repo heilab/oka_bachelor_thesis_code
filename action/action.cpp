@@ -7,7 +7,7 @@
 #include "status/status.hpp"
 #include "arduino/arduino.hpp"
 #include "sensor/sensor.hpp"
-#include "log/MechLog.hpp"
+#include "logger/MechLog.hpp"
 #include "cam/camera.hpp"
 
 
@@ -25,12 +25,18 @@ auto next_time = std::chrono::steady_clock::now();
 
 bool action::init()
 {
-    MechLog::init();
-    sensor::init();
-    arduino::init();
+    if(!MechLog::init()) {
+        return false;
+    };
+    if(!sensor::init()) {
+        return false;
+    };
+    if(!arduino::init()) {
+        return false;
+    };
     mechanism.init();
     task::init();
-    return 1;
+    return true;
 }
 
 void action::loop()
@@ -41,6 +47,7 @@ void action::loop()
         if (mechanism.current_state == status::FINISHED)
         {
             MechLog::close();
+            break;
         }
         // 周期処理
         sensor::read_sensor();

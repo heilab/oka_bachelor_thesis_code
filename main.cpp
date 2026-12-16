@@ -4,8 +4,12 @@
 
 int main(){
     SetConsoleOutputCP(CP_UTF8);
-    std::cout << "初期化処理" << std::endl;
-    action::init();
-    std::cout << "エンターキーで実験開始" << std::endl;
+    if(!action::init()) {
+        std::cout << "初期化失敗" << std::endl;
+        return 0;
+    };
+    std::cout << "実験開始" << std::endl;
     action::loop();
+    std::cout << "実験終了" << std::endl;
+    return 0;
 }

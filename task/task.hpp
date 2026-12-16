@@ -27,5 +27,6 @@ public:
 
     static void inserting();
     static void hanging();
+    static void load_release();
     static void exserting();
 };

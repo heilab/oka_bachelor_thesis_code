@@ -5,7 +5,7 @@ std::vector<double> sensor::get_all_values() {
 }
 
 double sensor::get_fz_value() {
-    return -(Fz-Fz_base);
+    return abs(Fz-Fz_base);
 }
 
 bool sensor::init() {

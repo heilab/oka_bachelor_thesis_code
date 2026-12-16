@@ -14,7 +14,7 @@ void task::inserting() {
 void task::hanging() {
     // 1ステップ完了するごとに次の1ステップを送る（シリアル溢れ防止）
     if (arduino::get_task_complete()) {
-        drive::motor_drive(-params::one_step);
+        drive::motor_drive(mechanism.get_current_position() - params::one_step);
     }
 
     if (arduino::get_current_position() < params::min_pos) {
@@ -26,6 +26,10 @@ void task::hanging() {
         drive::motor_drive(0.0); 
         hanging_done = true;
     }
+}
+
+void task::load_release() {
+    drive::motor_drive(params::inserted_position);
 }
 
 void task::exserting() {
@@ -99,6 +103,7 @@ void task::update() {
     case status::HANGING:
         if (hanging_done) {
             mechanism.current_state = status::NO_LOAD;
+            load_release();
             task_timer.reset();
             start_task = false;
             std::cout << "ぶら下がり完了" << std::endl;
@@ -114,7 +119,7 @@ void task::update() {
             if (task_timer.elapsed() == task_interval) {
                 std::cout << "エンターキーを押して動作継続（ぶら下がり開始）" << std::endl;
             }
-        } else if (start_task) {
+        } else if (start_task && arduino::get_task_complete()) {
             start_task = false;
             // ★ EXSERTING へ遷移する瞬間に1回だけ引抜指令を送る
             drive::motor_drive(params::min_pos);
@@ -146,7 +151,6 @@ void task::update() {
     case status::FINISHED:
         start_task = false;
         if (!finished_logged) {
-            std::cout << "終了" << std::endl;
             finished_logged = true;
         }
         break;

@@ -20,11 +20,11 @@ set(SOURCES
     action/action.cpp
     arduino/arduino.cpp
     sensor/sensor.cpp
-    params/params.cpp
+    params/params.hpp
     status/status.cpp
     timer/timer.cpp
     task/task.cpp
-    log/MechLog.cpp
+    logger/MechLog.cpp
     cam/camera.cpp
 )
 

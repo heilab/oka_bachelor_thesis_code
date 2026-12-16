@@ -21,6 +21,7 @@ public:
     CamRec() = default;
     ~CamRec();
 
+    const cv::Mat& get_frame() const { return frame; };
     bool init(int camera_id, const std::string& win_name, const std::string& output_file);
     bool camrec();
     void release();

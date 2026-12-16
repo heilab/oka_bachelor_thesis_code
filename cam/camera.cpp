@@ -10,6 +10,7 @@ bool CamRec::init(int camera_id, const std::string& win_name, const std::string&
   
     window_name = win_name;
 
+    // 2台同時接続時の安定性のため、CAP_MSMF（Windows標準）または CAP_DSHOW で開く
     cap.open(camera_id, cv::CAP_DSHOW);
     if (!cap.isOpened())
     {
@@ -17,22 +18,31 @@ bool CamRec::init(int camera_id, const std::string& win_name, const std::string&
         return false;
     }
 
+    
+
+    // MJPG圧縮と解像度（640x480）を1回だけ設定
     cap.set(cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc('M', 'J', 'P', 'G'));
+    cap.set(cv::CAP_PROP_FRAME_WIDTH, 640);
+    cap.set(cv::CAP_PROP_FRAME_HEIGHT, 480);
     cap.set(cv::CAP_PROP_FPS, TARGET_FPS);
 
-    int frame_width = static_cast<int>(cap.get(cv::CAP_PROP_FRAME_WIDTH));  // フレームの幅
-    int frame_height = static_cast<int>(cap.get(cv::CAP_PROP_FRAME_HEIGHT));  // フレームの高さ
-    float fps = 30.0;  // FPS
+    // 最初の数フレームを読み捨ててカメラの露出・ストリームを安定させる
+    for (int i = 0; i < 5; ++i) {
+        cap >> frame;
+    }
+
+    int frame_width = static_cast<int>(cap.get(cv::CAP_PROP_FRAME_WIDTH));
+    int frame_height = static_cast<int>(cap.get(cv::CAP_PROP_FRAME_HEIGHT));
+    std::cout << window_name << " 起動完了 (" << frame_width << "x" << frame_height << ")" << std::endl;
 
     std::filesystem::path p(output_file);
     if (p.has_parent_path()) {
         std::filesystem::create_directories(p.parent_path());
     }
 
-    int fourcc = cv::VideoWriter::fourcc('m', 'p', '4','v');
-
-    writer.open(output_file, fourcc, fps, cv::Size(frame_width, frame_height), true);
-    if(!writer.isOpened()) {
+    int fourcc = cv::VideoWriter::fourcc('m', 'p', '4', 'v');
+    writer.open(output_file, fourcc, TARGET_FPS, cv::Size(frame_width, frame_height), true);
+    if (!writer.isOpened()) {
         std::cout << "録画ファイル(" << output_file << ")の作成に失敗しました" << std::endl;
         return false;
     }
@@ -45,27 +55,18 @@ bool CamRec::init(int camera_id, const std::string& win_name, const std::string&
 
 bool CamRec::camrec()
 {
-    if(!cap.isOpened())
-    {
-        return false;
-    }
+    if (!cap.isOpened()) return false;
+
     cap >> frame;
+    if (frame.empty()) return false;
 
-    if (frame.empty())
-    {
-        return false;
-    }
-
-    if(writer.isOpened()) {
+    if (writer.isOpened()) {
         long long expected_frames = static_cast<long long>(cam_timer.elapsed() * TARGET_FPS);
-
-        while(written_frames < expected_frames) {
+        while (written_frames < expected_frames) {
             writer.write(frame);
             written_frames++;
         }
     }
-
-    cv::imshow(window_name, frame);
 
     return true;
 }
@@ -77,5 +78,4 @@ void CamRec::release() {
     if (cap.isOpened()) {
         cap.release();
     }
-    cv::destroyAllWindows();
 }
