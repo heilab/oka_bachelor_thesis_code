@@ -10,7 +10,7 @@
 class MechLog
 {
 private:
-    inline static int exp_number = 0;
+    inline static std::string exp_number = "0";
     inline static CamRec cam1;
     inline static CamRec cam2;
     inline static std::vector<double> force;
@@ -21,6 +21,7 @@ private:
 public:
     MechLog() = default;
     ~MechLog() = default;
+    // camera.hpp の public に追加
     static bool get_ForceSensor_log();
     static bool init();
     static void update();

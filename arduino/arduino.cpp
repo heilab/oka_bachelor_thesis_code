@@ -163,3 +163,14 @@ void arduino::init_pin_high() {
     task_complete = false;
     sendToArduino({0.0, 1.0, 0.0});
 }
+
+void arduino::close() {
+    if (ctx.hSerial != INVALID_HANDLE_VALUE) {
+        // 終了前に安全のためバッファをクリアする
+        PurgeComm(ctx.hSerial, PURGE_RXCLEAR | PURGE_TXCLEAR);
+        CloseHandle(ctx.hSerial);
+        ctx.hSerial = INVALID_HANDLE_VALUE;
+        std::cout << "シリアルポートを閉じました。" << std::endl;
+    }
+    task_complete = true;
+}

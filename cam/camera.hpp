@@ -15,13 +15,15 @@ private:
     std::string window_name;
     
     long long written_frames = 0;
-    static constexpr double TARGET_FPS = 30.0;
+    static constexpr double TARGET_FPS = 60.0;
 
 public:
     CamRec() = default;
     ~CamRec();
 
     const cv::Mat& get_frame() const { return frame; };
+    // camera.hpp の public に追加
+    void reset_timer();
     bool init(int camera_id, const std::string& win_name, const std::string& output_file);
     bool camrec();
     void release();

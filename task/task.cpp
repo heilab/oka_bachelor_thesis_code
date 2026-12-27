@@ -29,7 +29,11 @@ void task::hanging() {
 }
 
 void task::load_release() {
-    drive::motor_drive(params::inserted_position);
+    drive::motor_drive(params::manual_change_pos);
+}
+
+void task::prepare_for_manumal_change() {
+    drive::motor_drive(params::manual_change_pos);
 }
 
 void task::exserting() {
@@ -75,13 +79,16 @@ void task::update() {
     
     case status::INSERTING:
         if (arduino::get_task_complete()) {
-            mechanism.current_state = status::INSERTED;
-            task_timer.reset();
+            if (task_timer.elapsed() > 7) {
+                mechanism.current_state = status::INSERTED;
+                prepare_for_manumal_change();
+                task_timer.reset();
+                std::cout << "差込完了，3秒待機" << std::endl;
+            }
             start_task = false;
-            std::cout << "差込完了" << std::endl;
-            std::cout << "3秒待機" << std::endl;
         } else {
             inserting();
+            task_timer.reset();
         }
         break;
 
@@ -102,12 +109,13 @@ void task::update() {
 
     case status::HANGING:
         if (hanging_done) {
-            mechanism.current_state = status::NO_LOAD;
-            load_release();
-            task_timer.reset();
+            if (task_timer.elapsed() > task_interval) {
+                mechanism.current_state = status::NO_LOAD;
+                load_release();
+                task_timer.reset();
+                std::cout << "ぶら下がり完了，3秒待機" << std::endl;
+            }
             start_task = false;
-            std::cout << "ぶら下がり完了" << std::endl;
-            std::cout << "3秒待機" << std::endl;
         } else {
             hanging();
         }
@@ -116,7 +124,7 @@ void task::update() {
     case status::NO_LOAD:
         if (task_timer.elapsed() < task_interval) {
             start_task = false;
-            if (task_timer.elapsed() == task_interval) {
+            if (task_timer.elapsed() > task_interval) {
                 std::cout << "エンターキーを押して動作継続（ぶら下がり開始）" << std::endl;
             }
         } else if (start_task && arduino::get_task_complete()) {

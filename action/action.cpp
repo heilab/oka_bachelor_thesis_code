@@ -47,6 +47,7 @@ void action::loop()
         if (mechanism.current_state == status::FINISHED)
         {
             MechLog::close();
+            arduino::close();
             break;
         }
         // 周期処理
@@ -58,6 +59,7 @@ void action::loop()
 
         if (cv::waitKey(1) == 27) {
             MechLog::close();
+            arduino::close();
             break;
         }
 

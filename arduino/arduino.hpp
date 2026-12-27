@@ -49,4 +49,5 @@ public:
 
     static void free_pin_high();
     static void init_pin_high();
+    static void close();
 };

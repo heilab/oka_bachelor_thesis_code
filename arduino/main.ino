@@ -5,6 +5,13 @@ const int PULSE_PIN_MINUS_HIGH = 5;
 const int PULSE_PIN_PLUS_LOW = 6;
 const int PULSE_PIN_MINUS_LOW = 7;
 
+const int INIT_PIN = 12;
+const int FREE_PIN = 13;
+const int PULSE_PIN_CW_HIGH = 8;
+const int PULSE_PIN_CW_LOW = 9;
+const int PULSE_PIN_CCW_HIGH = 10;
+const int PULSE_PIN_CCW_LOW = 11;
+
 long current_pos = 0;
 long target_pos = 0;
 long max_pos = 255;

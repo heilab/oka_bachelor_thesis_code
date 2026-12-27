@@ -5,6 +5,11 @@ CamRec::~CamRec() {
     release();
 }
 
+void CamRec::reset_timer() {
+    cam_timer.reset();
+    written_frames = 0;
+}
+
 bool CamRec::init(int camera_id, const std::string& win_name, const std::string& output_file) {  
     cv::utils::logging::setLogLevel(cv::utils::logging::LOG_LEVEL_ERROR);
   
@@ -20,10 +25,9 @@ bool CamRec::init(int camera_id, const std::string& win_name, const std::string&
 
     
 
-    // MJPG圧縮と解像度（640x480）を1回だけ設定
     cap.set(cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc('M', 'J', 'P', 'G'));
-    cap.set(cv::CAP_PROP_FRAME_WIDTH, 640);
-    cap.set(cv::CAP_PROP_FRAME_HEIGHT, 480);
+    cap.set(cv::CAP_PROP_FRAME_WIDTH, 1920);  // 1920x1080 にする場合は 1920
+    cap.set(cv::CAP_PROP_FRAME_HEIGHT, 1080);  // 1920x1080 にする場合は 1080
     cap.set(cv::CAP_PROP_FPS, TARGET_FPS);
 
     // 最初の数フレームを読み捨ててカメラの露出・ストリームを安定させる
